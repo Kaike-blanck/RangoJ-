@@ -1,72 +1,49 @@
 package main
 
-import "fmt"
+import (
+	"fmt"
 
-type pedido struct {
-	nome            string
-	descricao       string
-	preco           float64
-	categoria       string
-	tempoPreparoMin int
-}
-
-type restaurante struct {
-	pedidos []pedido
-}
-
-func (r *restaurante) adicionarPedido(p pedido) {
-	r.pedidos = append(r.pedidos, p)
-	fmt.Println("Pedido adicionado com sucesso!")
-}
-
-func (r *restaurante) listarPedidos() {
-	if len(r.pedidos) == 0 {
-		fmt.Println("Nenhum pedido registrado.")
-		return
-	}
-	for i, p := range r.pedidos {
-		fmt.Printf("Pedido %d: %s - %s - R$%.2f - %s - %d minutos\n", i+1, p.nome, p.descricao, p.preco, p.categoria, p.tempoPreparoMin)
-	}
-}
-
-func (r *restaurante) listarTotal() *pedido {
-
-	total := 0.0
-
-	if len(r.pedidos) == 0 {
-		fmt.Println("Nenhum pedido registrado.")
-		return nil
-	}
-	for p := range r.pedidos {
-		total += r.pedidos[p].preco
-		fmt.Printf("Total do pedido %d: R$%.2f\n", p+1, total)
-	}
-	return nil
-}
+	"rangoja/internal/dominio"
+)
 
 func main() {
-
-	pedido1 := pedido{
-		nome:            "Pizza",
-		descricao:       "Pizza clássica com molho de tomate, mussarela e manjericão.",
-		preco:           15.90,
-		categoria:       "Salgados",
-		tempoPreparoMin: 20,
+	pizza := dominio.ItemCardapio{
+		Nome:            "Pizza",
+		Descricao:       "Pizza clássica com molho de tomate, mussarela e manjericão.",
+		Preco:           15.90,
+		Categoria:       "Salgados",
+		TempoPreparoMin: 20,
 	}
 
-	pedido2 := pedido{
-		nome:            "Cafe",
-		descricao:       "Café expresso feito com grãos selecionados.",
-		preco:           6.50,
-		categoria:       "Bebidas",
-		tempoPreparoMin: 5,
+	cafe := dominio.ItemCardapio{
+		Nome:            "Café",
+		Descricao:       "Café expresso feito com grãos selecionados.",
+		Preco:           6.50,
+		Categoria:       "Bebidas",
+		TempoPreparoMin: 5,
 	}
 
-	fmt.Println("Bem-vindo ao nosso restaurante!")
+	restaurante1 := dominio.Restaurante{
+		Nome: "Restaurante do Natan",
+	}
 
-	restaurante1 := restaurante{}
-	restaurante1.adicionarPedido(pedido1)
-	restaurante1.adicionarPedido(pedido2)
-	restaurante1.listarPedidos()
-	restaurante1.listarTotal()
+	restaurante1.AdicionarAoCardapio(pizza)
+	restaurante1.AdicionarAoCardapio(cafe)
+	fmt.Printf("Cardápio de %s\n", restaurante1.Nome)
+	restaurante1.ListarCardapio()
+
+	if err := restaurante1.AdicionarPedido(dominio.Pedido{}); err != nil {
+		fmt.Printf("Pedido recusado: %v\n", err)
+	}
+
+	pedido1 := dominio.Pedido{
+		Nome:      "Pedido 1",
+		Descricao: "Pedido de pizza e café.",
+		Itens:     []dominio.ItemCardapio{pizza, cafe},
+	}
+	if err := restaurante1.AdicionarPedido(pedido1); err != nil {
+		fmt.Printf("Pedido recusado: %v\n", err)
+		return
+	}
+	fmt.Printf("%s registrado. Subtotal: R$ %.2f\n", pedido1.Nome, pedido1.Subtotal())
 }

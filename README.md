@@ -14,6 +14,8 @@ Instale o Go na versão indicada no [go.mod](go.mod) ou posterior. Na raiz do pr
 go run .
 ```
 
+Você também pode executar `go run main.go` na raiz. O `main.go` importa o código de domínio de `internal/dominio`.
+
 ## Escopo da E1
 
 - RF01: cadastrar restaurantes e itens de cardápio.
