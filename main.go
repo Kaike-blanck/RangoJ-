@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	"rangoja/internal/dominio"
+	gerador "rangoja/internal/idPedido"
 )
 
 func main() {
@@ -32,18 +33,19 @@ func main() {
 	fmt.Printf("Cardápio de %s\n", restaurante1.Nome)
 	restaurante1.ListarCardapio()
 
-	if err := restaurante1.AdicionarPedido(dominio.Pedido{}); err != nil {
+	pedido1, err := dominio.NovoPedido(
+		"Pedido 1",
+		"Pedido de pizza e café.",
+		[]dominio.ItemCardapio{pizza, cafe},
+		gerador.Proximo,
+	)
+	if err != nil {
 		fmt.Printf("Pedido recusado: %v\n", err)
-	}
-
-	pedido1 := dominio.Pedido{
-		Nome:      "Pedido 1",
-		Descricao: "Pedido de pizza e café.",
-		Itens:     []dominio.ItemCardapio{pizza, cafe},
+		return
 	}
 	if err := restaurante1.AdicionarPedido(pedido1); err != nil {
 		fmt.Printf("Pedido recusado: %v\n", err)
 		return
 	}
-	fmt.Printf("%s registrado. Subtotal: R$ %.2f\n", pedido1.Nome, pedido1.Subtotal())
+	fmt.Printf("%s (%s) registrado. Subtotal: R$ %.2f\n", pedido1.Nome, pedido1.ID(), pedido1.Subtotal())
 }

@@ -19,6 +19,9 @@ func (r *Restaurante) AdicionarPedido(p Pedido) error {
 	if len(p.Itens) == 0 {
 		return errors.New("o pedido precisa ter pelo menos um item")
 	}
+	if p.ID() == "" {
+		return errors.New("o pedido precisa ter um ID")
+	}
 
 	r.pedidos = append(r.pedidos, p)
 	return nil
