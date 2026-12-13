@@ -33,19 +33,33 @@ func main() {
 	fmt.Printf("Cardápio de %s\n", restaurante1.Nome)
 	restaurante1.ListarCardapio()
 
-	pedido1, err := dominio.NovoPedido(
-		"Pedido 1",
-		"Pedido de pizza e café.",
-		[]dominio.ItemCardapio{pizza, cafe},
-		gerador.Proximo,
-	)
-	if err != nil {
-		fmt.Printf("Pedido recusado: %v\n", err)
-		return
+	itens := []dominio.ItemCardapio{pizza, cafe}
+	exemplos := []struct {
+		criador  dominio.CriadorPedido
+		canal    string
+		endereco string
+		nome     string
+	}{
+		{criador: dominio.CriadorBalcao{}, canal: "balcão", nome: "João"},
+		{criador: dominio.CriadorAplicativo{}, canal: "aplicativo", nome: "Maria"},
+		{criador: dominio.CriadorTelefone{}, canal: "telefone", nome: "Pedro"},
+		{criador: dominio.CriadorTelefone{}, canal: "telefone", endereco: "Rua das Flores, 120", nome: "Ana"},
 	}
-	if err := restaurante1.AdicionarPedido(pedido1); err != nil {
-		fmt.Printf("Pedido recusado: %v\n", err)
-		return
+	for _, exemplo := range exemplos {
+		dados := dominio.DadosPedido{Itens: itens, Endereco: exemplo.endereco, NomeCliente: exemplo.nome}
+		pedido, err := exemplo.criador.CriarPedido(dados, gerador.Proximo)
+		if err != nil {
+			fmt.Printf("Pedido recusado (%s): %v\n", exemplo.canal, err)
+			continue
+		}
+		if err := restaurante1.AdicionarPedido(pedido); err != nil {
+			fmt.Printf("Pedido recusado (%s): %v\n", exemplo.canal, err)
+			continue
+		}
+		fmt.Printf("%s (%s), modalidade %s | Subtotal: R$ %.2f | Taxa de atendimento: R$ %.2f | Total: R$ %.2f | Cliente: %s\n",
+			pedido.Nome, pedido.ID(), pedido.Modalidade, pedido.Subtotal(), pedido.TaxaAtendimento, pedido.Total(), pedido.NomeCliente)
+		if pedido.Endereco != "" {
+			fmt.Printf("Endereço de entrega: %s\n", pedido.Endereco)
+		}
 	}
-	fmt.Printf("%s (%s) registrado. Subtotal: R$ %.2f\n", pedido1.Nome, pedido1.ID(), pedido1.Subtotal())
 }

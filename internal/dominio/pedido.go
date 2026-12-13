@@ -3,14 +3,18 @@ package dominio
 import "errors"
 
 type Pedido struct {
-	Nome      string
-	Descricao string
-	Itens     []ItemCardapio
-	id        string
+	Nome            string
+	Descricao       string
+	Itens           []ItemCardapio
+	Modalidade      string
+	id              string
+	TaxaAtendimento float64
+	Endereco        string
+	NomeCliente     string
 }
 
-func NovoPedido(nome, descricao string, itens []ItemCardapio, proximoID func() string) (Pedido, error) {
-	if len(itens) == 0 {
+func NovoPedido(nome, descricao string, dados DadosPedido, proximoID func() string) (Pedido, error) {
+	if len(dados.Itens) == 0 {
 		return Pedido{}, errors.New("o pedido precisa ter pelo menos um item")
 	}
 	if proximoID == nil {
@@ -22,7 +26,7 @@ func NovoPedido(nome, descricao string, itens []ItemCardapio, proximoID func() s
 		return Pedido{}, errors.New("o gerador retornou um ID vazio")
 	}
 
-	return Pedido{Nome: nome, Descricao: descricao, Itens: itens, id: id}, nil
+	return Pedido{Nome: nome, Descricao: descricao, Itens: dados.Itens, id: id, NomeCliente: dados.NomeCliente}, nil
 }
 
 func (p *Pedido) Subtotal() float64 {
@@ -35,4 +39,8 @@ func (p *Pedido) Subtotal() float64 {
 
 func (p *Pedido) ID() string {
 	return p.id
+}
+
+func (p *Pedido) Total() float64 {
+	return p.Subtotal() + p.TaxaAtendimento
 }
