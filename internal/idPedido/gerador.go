@@ -1,9 +1,13 @@
 package gerador
 
-import "fmt"
+import (
+	"fmt"
+	"sync"
+)
 
 type gerador struct {
-	ultimodId int
+	mu       sync.Mutex
+	ultimoID uint64
 }
 
 var instancia gerador
@@ -13,15 +17,10 @@ func Proximo() string {
 }
 
 func (g *gerador) proximo() string {
-	g.ultimodId++
-	return fmt.Sprintf("PED-%d", g.ultimodId)
-}
+	g.mu.Lock()
+	g.ultimoID++
+	id := g.ultimoID
+	g.mu.Unlock()
 
-func (g *gerador) GerarId() int {
-	g.ultimodId++
-	return g.ultimodId
-}
-
-func (g *gerador) ProximoId() string {
-	return fmt.Sprintf("PED-%d", g.GerarId())
+	return fmt.Sprintf("PED-%06d", id)
 }

@@ -2,12 +2,21 @@ package main
 
 import (
 	"fmt"
+	"math"
 
 	"rangoja/internal/dominio"
 	gerador "rangoja/internal/idPedido"
+	"rangoja/internal/pagamento"
 )
 
 func main() {
+	configuracao := dominio.ConfiguracaoPlataforma{
+		TaxaServicoPercentual: 5,
+		RaioMaximoEntregaKm:   8,
+	}
+	fmt.Printf("Configuração da plataforma | Taxa de serviço: %.0f%% | Raio máximo de entrega: %.0f km\n",
+		configuracao.TaxaServicoPercentual, configuracao.RaioMaximoEntregaKm)
+
 	pizza := dominio.ItemCardapio{
 		Nome:            "Pizza",
 		Descricao:       "Pizza clássica com molho de tomate, mussarela e manjericão.",
@@ -60,6 +69,29 @@ func main() {
 			pedido.Nome, pedido.ID(), pedido.Modalidade, pedido.Subtotal(), pedido.TaxaAtendimento, pedido.Total(), pedido.NomeCliente)
 		if pedido.Endereco != "" {
 			fmt.Printf("Endereço de entrega: %s\n", pedido.Endereco)
+		}
+		if exemplo.canal == "balcão" {
+			comprovante, err := pagamento.Pagar(pagamento.PagFacilFactory{}, pagamento.Solicitacao{
+				PedidoID:      pedido.ID(),
+				ValorCentavos: int64(math.Round(pedido.Total() * 100)),
+			})
+			if err != nil {
+				fmt.Printf("Pagamento recusado: %v\n", err)
+				continue
+			}
+			fmt.Println(comprovante)
+		}
+
+		if exemplo.canal == "aplicativo" {
+			comprovante, err := pagamento.Pagar(pagamento.PagSeguroFactory{}, pagamento.Solicitacao{
+				PedidoID:      pedido.ID(),
+				ValorCentavos: int64(math.Round(pedido.Total() * 100)),
+			})
+			if err != nil {
+				fmt.Printf("Pagamento recusado: %v\n", err)
+				continue
+			}
+			fmt.Println(comprovante)
 		}
 	}
 }
